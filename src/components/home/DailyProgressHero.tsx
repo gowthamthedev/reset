@@ -1,10 +1,20 @@
 import React from 'react';
-import { Flame, ShieldAlert, Target, ArrowRight } from 'lucide-react';
+import { Flame, ShieldAlert, Target, ArrowRight, Share2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { CircularProgress } from '../common/CircularProgress';
+import { formatShareSummary, shareProgress } from '../../domain/share';
 
 export const DailyProgressHero: React.FC = () => {
-  const { todayCompletion, streaks, weeklyChallenges, settings, applyRecoveryDay, setActiveTab } = useApp();
+  const {
+    todayRecord,
+    todayCompletion,
+    streaks,
+    weeklyChallenges,
+    settings,
+    applyRecoveryDay,
+    setActiveTab,
+    showToast,
+  } = useApp();
 
   const percent = Math.round((todayCompletion.totalCompleted / todayCompletion.totalHabits) * 100);
   const activeChallenge = weeklyChallenges.find((c) => !c.completed) || weeklyChallenges[0];
@@ -60,6 +70,27 @@ export const DailyProgressHero: React.FC = () => {
                   <span>Use 1 Recovery Day</span>
                 </button>
               )}
+
+              {/* Share with Friends accountability button */}
+              <button
+                onClick={async () => {
+                  const summary = formatShareSummary(
+                    todayRecord,
+                    settings,
+                    todayCompletion,
+                    streaks.overallStreak
+                  );
+                  const res = await shareProgress(summary);
+                  if (res.copied) {
+                    showToast('Summary copied to clipboard! Send to your friends.', 'success');
+                  }
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/60 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700/40 transition-colors"
+                title="Share progress with friends"
+              >
+                <Share2 className="w-3 h-3 text-emerald-400" />
+                <span>Share with Friends</span>
+              </button>
             </div>
           )}
         </div>

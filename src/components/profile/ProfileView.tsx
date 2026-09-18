@@ -9,13 +9,17 @@ import {
   Settings as SettingsIcon,
   CheckCircle2,
   Lock,
+  Share2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ProgressBar } from '../common/ProgressBar';
 import { ACHIEVEMENTS } from '../../domain/achievements';
+import { formatShareSummary, shareProgress } from '../../domain/share';
 
 export const ProfileView: React.FC = () => {
   const {
+    todayRecord,
+    todayCompletion,
     settings,
     gamification,
     levelInfo,
@@ -24,6 +28,7 @@ export const ProfileView: React.FC = () => {
     milestones,
     setActiveTab,
     weekStats,
+    showToast,
   } = useApp();
 
   const unlockedSet = new Set(gamification.unlockedAchievements.map((a) => a.id));
@@ -43,14 +48,36 @@ export const ProfileView: React.FC = () => {
             </div>
           </div>
 
-          <button
-            onClick={() => setActiveTab('settings')}
-            className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/50 transition-colors"
-            title="Open Settings"
-            aria-label="Settings"
-          >
-            <SettingsIcon className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={async () => {
+                const summary = formatShareSummary(
+                  todayRecord,
+                  settings,
+                  todayCompletion,
+                  streaks.overallStreak
+                );
+                const res = await shareProgress(summary);
+                if (res.copied) {
+                  showToast('Summary copied to clipboard! Share with friends.', 'success');
+                }
+              }}
+              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/50 transition-colors"
+              title="Share progress with friends"
+              aria-label="Share with friends"
+            >
+              <Share2 className="w-4 h-4 text-emerald-400" />
+            </button>
+
+            <button
+              onClick={() => setActiveTab('settings')}
+              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/50 transition-colors"
+              title="Open Settings"
+              aria-label="Settings"
+            >
+              <SettingsIcon className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Level Banner (if gamification & XP enabled) */}
